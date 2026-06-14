@@ -1024,7 +1024,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
     if (!save) return;
+
+    if (note && count) {
+      note.addEventListener('input', () => { count.textContent = note.value.length; });
+    }
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1059,7 +1065,8 @@
       ack.classList.remove('hidden');
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      if (note) note.value = '';
+      if (count) count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
@@ -1067,7 +1074,8 @@
 
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      if (note) note.value = '';
+      if (count) count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
@@ -1246,7 +1254,12 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const isSelected = k === State.breath.presetKey;
+        btn.classList.toggle('selected', isSelected);
+        if (isSelected) {
+          const label = document.getElementById('breath-preset-label');
+          if (label) label.textContent = btn.getAttribute('data-label') || k.split('-').join('–');
+        }
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1470,14 +1483,18 @@
       const input = document.getElementById('garden-input');
       const count = document.getElementById('garden-count');
       const submit = document.getElementById('garden-submit');
-      input.addEventListener('input', () => { count.textContent = input.value.length; });
-      submit.addEventListener('click', () => {
-        const text = input.value.trim().slice(0, 140);
-        if (!text) return;
-        input.value = '';
-        count.textContent = '0';
-        plant(text);
-      });
+      if (input && count) {
+        input.addEventListener('input', () => { count.textContent = input.value.length; });
+      }
+      if (submit && input && count) {
+        submit.addEventListener('click', () => {
+          const text = input.value.trim().slice(0, 140);
+          if (!text) return;
+          input.value = '';
+          count.textContent = '0';
+          plant(text);
+        });
+      }
     }
 
     function resize() {
