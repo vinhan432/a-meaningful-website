@@ -33,11 +33,9 @@ body.theme-night .text-ink { color: #E8E3D2; }
 body.theme-night .text-ink\/85 { color: #E8E3D2d9; }
 body.theme-night .text-ink\/80 { color: #E8E3D2cc; }
 body.theme-night .text-ink\/75 { color: #E8E3D2bf; }
-body.theme-night .text-ink\/70 { color: #E8E3D2b3; }
 body.theme-night .text-ink\/60 { color: #E8E3D299; }
 body.theme-night .text-ink\/55 { color: #E8E3D28c; }
-body.theme-night .text-ink\/45 { color: #E8E3D273; }
-body.theme-night .text-ink\/40 { color: #E8E3D266; }
+body.theme-night .text-ink\/70 { color: #E8E3D2b3; }
 body.theme-night .text-ink\/30 { color: #E8E3D24d; }
 body.theme-night .border-ink\/20, body.theme-night .border-ink\/15, body.theme-night .border-ink\/10 { border-color: rgba(232,231,210,0.15) !important; }
 body.theme-night input, body.theme-night textarea { color: #E8E3D2; }

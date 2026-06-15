@@ -1024,7 +1024,12 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
-    if (!save) return;
+    const noteEl = document.getElementById('mood-note');
+    const countEl = document.getElementById('mood-count');
+    const wrap = document.getElementById('mood-note-wrap');
+    const ack = document.getElementById('mood-ack');
+
+    if (!save || !noteEl || !countEl) return;
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1033,12 +1038,15 @@
       openSafetyModal();
     }
 
+    noteEl.addEventListener('input', () => {
+      countEl.textContent = noteEl.value.length;
+    });
 
     save.addEventListener('click', () => {
       const sel = document.querySelector('.mood-chip.selected');
       if (!sel) return;
       const label = sel.dataset.mood;
-      const note = (document.getElementById('mood-note').value || '').trim().slice(0, 140);
+      const note = (noteEl.value || '').trim().slice(0, 140);
       const intensity = label === 'heavy' || label === 'scattered' ? 4 : (label === 'tender' ? 2 : 2);
 
       // Soft safety interstitial on heavy/scattered.
@@ -1054,20 +1062,21 @@
       State.moods = State.moods.slice(-180);
       persist();
 
-      const ack = document.getElementById('mood-ack');
       ack.textContent = t('mood.ack');
       ack.classList.remove('hidden');
 
-      document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      wrap.classList.add('hidden');
+      noteEl.value = '';
+      countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
 
     cancel.addEventListener('click', () => {
-      document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      wrap.classList.add('hidden');
+      noteEl.value = '';
+      countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
