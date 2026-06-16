@@ -44,7 +44,7 @@
       'mood.soft':        'soft',
       'mood.tender':      'tender',
       'mood.quiet':       'quiet',
-      'mood.noteLabel':   'A small note (optional, 140 characters)',
+      'mood.noteLabel':   'A small note (optional)',
       'mood.notePh':      'say it in a whisper...',
       'mood.save':        'save & rest',
       'mood.cancel':      'not now',
@@ -237,7 +237,7 @@
       'mood.soft':        'dịu',
       'mood.tender':      'mong manh',
       'mood.quiet':       'tĩnh lặng',
-      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc, 140 chữ)',
+      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc)',
       'mood.notePh':      'kể thì thầm đi...',
       'mood.save':        'lưu & nghỉ',
       'mood.cancel':      'để sau',
@@ -1024,7 +1024,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
-    if (!save) return;
+    const noteEl = document.getElementById('mood-note');
+    const countEl = document.getElementById('mood-count');
+    if (!save || !noteEl) return;
+
+    noteEl.addEventListener('input', () => {
+      if (countEl) countEl.textContent = noteEl.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1059,7 +1065,8 @@
       ack.classList.remove('hidden');
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      noteEl.value = '';
+      if (countEl) countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
@@ -1067,7 +1074,8 @@
 
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      noteEl.value = '';
+      if (countEl) countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
@@ -1470,14 +1478,18 @@
       const input = document.getElementById('garden-input');
       const count = document.getElementById('garden-count');
       const submit = document.getElementById('garden-submit');
-      input.addEventListener('input', () => { count.textContent = input.value.length; });
-      submit.addEventListener('click', () => {
-        const text = input.value.trim().slice(0, 140);
-        if (!text) return;
-        input.value = '';
-        count.textContent = '0';
-        plant(text);
-      });
+      if (input) {
+        input.addEventListener('input', () => { if (count) count.textContent = input.value.length; });
+      }
+      if (submit && input) {
+        submit.addEventListener('click', () => {
+          const text = input.value.trim().slice(0, 140);
+          if (!text) return;
+          input.value = '';
+          if (count) count.textContent = '0';
+          plant(text);
+        });
+      }
     }
 
     function resize() {
