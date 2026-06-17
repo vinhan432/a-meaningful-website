@@ -1,0 +1,3 @@
+## 2025-06-17 - Contrast and Screen Reader Feedback for Limited Inputs
+**Learning:** Small helper text and character counters often default to low-contrast colors (e.g., `text-ink/40`). In this design system, `text-ink/70` is the minimum required for accessibility on both 'wheat' and 'night' themes. Additionally, screen readers require explicit announcement of counter updates through `aria-live="polite"` and connection via `aria-describedby`.
+**Action:** Always use `text-ink/70` for character counters and status pills. Implement counters using a wrapper with `aria-live="polite"` and an internal `<span>` for JavaScript-driven numerical updates to ensure the count is announced to assistive technology without interrupting the user.
