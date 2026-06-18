@@ -1024,7 +1024,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
-    if (!save) return;
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
+    if (!save || !note || !count) return;
+
+    note.addEventListener('input', () => {
+      count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1038,7 +1044,7 @@
       const sel = document.querySelector('.mood-chip.selected');
       if (!sel) return;
       const label = sel.dataset.mood;
-      const note = (document.getElementById('mood-note').value || '').trim().slice(0, 140);
+      const noteVal = (note.value || '').trim().slice(0, 140);
       const intensity = label === 'heavy' || label === 'scattered' ? 4 : (label === 'tender' ? 2 : 2);
 
       // Soft safety interstitial on heavy/scattered.
@@ -1049,7 +1055,7 @@
         ts: Date.now(),
         label,
         intensity,
-        note
+        note: noteVal
       });
       State.moods = State.moods.slice(-180);
       persist();
@@ -1059,7 +1065,8 @@
       ack.classList.remove('hidden');
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      note.value = '';
+      count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
@@ -1067,7 +1074,8 @@
 
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
+      note.value = '';
+      count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
@@ -1079,7 +1087,7 @@
   function bindTea() {
     const stage = document.getElementById('tea-stage');
     const btn = document.getElementById('tea-btn');
-    if (!btn) return;
+    if (!btn || !stage) return;
     btn.addEventListener('click', () => {
       if (stage.dataset.state === 'brewing') return;
       stage.dataset.state = 'brewing';
@@ -1095,7 +1103,7 @@
     const btn = document.getElementById('plant-btn');
     const leaves = document.getElementById('plant-leaves');
     const numEl = document.getElementById('plant-growth-num');
-    if (!btn) return;
+    if (!btn || !stage || !leaves || !numEl) return;
 
     function applyGrow() {
       const g = State.oasis.plantGrowth;
@@ -1123,7 +1131,7 @@
     const room = document.getElementById('oasis-room');
     const btn = document.getElementById('lamp-btn');
     const slider = document.getElementById('lamp-warmth');
-    if (!btn) return;
+    if (!btn || !room || !slider) return;
 
     function apply() {
       room.classList.toggle('lamp-on', State.oasis.lampOn);
@@ -1455,7 +1463,6 @@
       resize();
       window.addEventListener('resize', resize);
 
-      // Replay saved branches
       State.garden.forEach(b => {
         if (reduce) return; // skip animation
         branches.push({ ...b, t0: Date.now(), dur: 0, done: true });
@@ -1470,14 +1477,18 @@
       const input = document.getElementById('garden-input');
       const count = document.getElementById('garden-count');
       const submit = document.getElementById('garden-submit');
-      input.addEventListener('input', () => { count.textContent = input.value.length; });
-      submit.addEventListener('click', () => {
-        const text = input.value.trim().slice(0, 140);
-        if (!text) return;
-        input.value = '';
-        count.textContent = '0';
-        plant(text);
-      });
+      if (input && count) {
+        input.addEventListener('input', () => { count.textContent = input.value.length; });
+      }
+      if (submit && input && count) {
+        submit.addEventListener('click', () => {
+          const text = input.value.trim().slice(0, 140);
+          if (!text) return;
+          input.value = '';
+          count.textContent = '0';
+          plant(text);
+        });
+      }
     }
 
     function resize() {
@@ -1625,11 +1636,13 @@
       }
 
       // Mobile support: tap/press should place stars too.
-      canvas.addEventListener('click', (e) => onClick(e));
-      canvas.addEventListener('pointerdown', (e) => {
-        if (e.isPrimary === false) return;
-        onClick(e);
-      }, { passive: true });
+      if (canvas) {
+        canvas.addEventListener('click', (e) => onClick(e));
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.isPrimary === false) return;
+          onClick(e);
+        }, { passive: true });
+      }
       start();
       initialized = true;
 
@@ -2617,74 +2630,68 @@
 
   function bindTopBar() {
     const localeBtn = document.getElementById('locale-toggle');
-    if (localeBtn) {
-      localeBtn.addEventListener('click', () => {
-        State.user.locale = State.user.locale === 'en' ? 'vi' : 'en';
-        persist();
-        applyLocale();
-      });
-    }
+    localeBtn?.addEventListener('click', () => {
+      State.user.locale = State.user.locale === 'en' ? 'vi' : 'en';
+      persist();
+      applyLocale();
+    });
 
     const themeBtn = document.getElementById('theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        State.prefs.theme = State.prefs.theme === 'wheat' ? 'night' : 'wheat';
-        persist();
-        applyTheme();
-      });
-    }
+    themeBtn?.addEventListener('click', () => {
+      State.prefs.theme = State.prefs.theme === 'wheat' ? 'night' : 'wheat';
+      persist();
+      applyTheme();
+    });
 
     const moonBtn = document.getElementById('moon-btn');
-    if (moonBtn) {
-      moonBtn.addEventListener('click', () => {
-        State.prefs.sound = State.prefs.sound === 'soft' ? 'off' : 'soft';
-        persist();
-        moonBtn.classList.toggle('active', State.prefs.sound === 'soft');
-        const label = moonBtn.querySelector('span');
-        if (label) label.textContent = State.prefs.sound === 'soft' ? t('sky.silenced') : t('sky.letSing');
-      });
-    }
+    moonBtn?.addEventListener('click', () => {
+      State.prefs.sound = State.prefs.sound === 'soft' ? 'off' : 'soft';
+      persist();
+      moonBtn.classList.toggle('active', State.prefs.sound === 'soft');
+      const label = moonBtn.querySelector('span');
+      if (label) label.textContent = State.prefs.sound === 'soft' ? t('sky.silenced') : t('sky.letSing');
+    });
   }
 
   function bindCover() {
     const begin = document.getElementById('begin-btn');
     const skip = document.getElementById('begin-skip');
     const input = document.getElementById('name-input');
-    input.value = State.user.name || '';
-    begin.addEventListener('click', () => {
-      const v = input.value.trim().slice(0, 32);
+    if (input) input.value = State.user.name || '';
+    begin?.addEventListener('click', () => {
+      const v = input?.value.trim().slice(0, 32);
       State.user.name = v || null;
       persist();
-      document.getElementById('greeting').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('greeting')?.scrollIntoView({ behavior: 'smooth' });
       renderGreeting();
     });
-    skip.addEventListener('click', () => {
+    skip?.addEventListener('click', () => {
       State.user.name = null;
-      input.value = '';
+      if (input) input.value = '';
       persist();
-      document.getElementById('greeting').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('greeting')?.scrollIntoView({ behavior: 'smooth' });
       renderGreeting();
     });
   }
 
   function bindFooter() {
-    document.getElementById('reread-note').addEventListener('click', () => {
-      document.getElementById('note-modal').classList.remove('hidden');
+    document.getElementById('reread-note')?.addEventListener('click', () => {
+      document.getElementById('note-modal')?.classList.remove('hidden');
     });
-    document.getElementById('export-profile').addEventListener('click', exportProfile);
-    document.getElementById('import-profile').addEventListener('click', () => {
-      document.getElementById('import-file').click();
+    document.getElementById('export-profile')?.addEventListener('click', exportProfile);
+    document.getElementById('import-profile')?.addEventListener('click', () => {
+      document.getElementById('import-file')?.click();
     });
-    document.getElementById('import-file').addEventListener('change', (e) => {
+    document.getElementById('import-file')?.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) importProfile(e.target.files[0]);
       e.target.value = '';
     });
-    document.getElementById('reset-profile').addEventListener('click', resetProfile);
+    document.getElementById('reset-profile')?.addEventListener('click', resetProfile);
   }
 
   function bindHelplineSearch() {
     const input = document.getElementById('helpline-search');
-    input.addEventListener('input', () => renderHelplines(input.value));
+    input?.addEventListener('input', () => renderHelplines(input.value));
   }
 
   function boot() {
