@@ -1011,9 +1011,14 @@
       b.type = 'button';
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
+      b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,7 +1029,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
-    if (!save) return;
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
+    if (!save || !note || !count) return;
+
+    note.addEventListener('input', () => {
+      count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1038,8 +1049,8 @@
       const sel = document.querySelector('.mood-chip.selected');
       if (!sel) return;
       const label = sel.dataset.mood;
-      const note = (document.getElementById('mood-note').value || '').trim().slice(0, 140);
-      const intensity = label === 'heavy' || label === 'scattered' ? 4 : (label === 'tender' ? 2 : 2);
+      const noteStr = (note.value || '').trim().slice(0, 140);
+      const intensity = label === 'heavy' || label === 'scattered' ? 4 : 2;
 
       // Soft safety interstitial on heavy/scattered.
       maybeOpenSafetyForMood(label);
@@ -1049,7 +1060,7 @@
         ts: Date.now(),
         label,
         intensity,
-        note
+        note: noteStr
       });
       State.moods = State.moods.slice(-180);
       persist();
@@ -1059,16 +1070,24 @@
       ack.classList.remove('hidden');
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      note.value = '';
+      count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
 
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      note.value = '';
+      count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
@@ -1246,7 +1265,9 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const isSelected = k === State.breath.presetKey;
+        btn.classList.toggle('selected', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1364,7 +1385,9 @@
       els.stepButtons.forEach(b => {
         const idx = parseInt(b.getAttribute('data-step'), 10); // 5..1
         const my = parseInt(String(currentStep().key), 10);
-        b.classList.toggle('active', idx === my);
+        const isSelected = idx === my;
+        b.classList.toggle('selected', isSelected);
+        b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       });
 
       const step = currentStep();
