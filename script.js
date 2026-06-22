@@ -674,7 +674,7 @@
 
       // Breathing + Grounding gameplay state
       breath: {
-        presetKey: '446',     // '446' | '448' | '335'
+        presetKey: '446',   // '446' | '448' | '335'
         running: false,
         cycles: 0,
         phase: 'in',          // 'in' | 'hold' | 'out' | 'rest'
@@ -751,6 +751,7 @@
     });
     document.querySelectorAll('.locale-label').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-locale') === State.user.locale);
+      el.parentElement.setAttribute('aria-pressed', el.getAttribute('data-locale') === State.user.locale);
     });
     renderGreeting();
     renderMoodChips();
@@ -1011,9 +1012,14 @@
       b.type = 'button';
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
+      b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,7 +1030,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
     if (!save) return;
+
+    note.addEventListener('input', () => {
+      if (count) count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1060,7 +1072,11 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
@@ -1068,7 +1084,11 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
@@ -1246,7 +1266,9 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const active = k === State.breath.presetKey;
+        btn.classList.toggle('selected', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1364,7 +1386,9 @@
       els.stepButtons.forEach(b => {
         const idx = parseInt(b.getAttribute('data-step'), 10); // 5..1
         const my = parseInt(String(currentStep().key), 10);
-        b.classList.toggle('active', idx === my);
+        const active = idx === my;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
 
       const step = currentStep();
@@ -1999,7 +2023,7 @@
           gHost.appendChild(div);
         });
       if (gHost.children.length === 0) {
-        gHost.innerHTML = `<p class="text-ink/50 font-serif italic col-span-2">${t('help.noMatch')}</p>`;
+        gHost.innerHTML = `<p class="text-ink/70 font-serif italic col-span-2">${t('help.noMatch')}</p>`;
       }
     }
 
