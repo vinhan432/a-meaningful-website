@@ -87,6 +87,7 @@
       'help.sub':         'These are real people who pick up. We do not put phone numbers into links — you dial them yourself, when you decide. That is your hand to hold first.',
       'help.vn':          'Vietnam',
       'help.global':      'Find a helpline, anywhere',
+      'help.searchLabel': 'Search helplines',
       'help.searchPh':    'a country or a word...',
       'help.searchHint':  'type to filter',
       'help.globalSrc':   'Sourced from open directories. Numbers are shown for you to dial.',
@@ -280,6 +281,7 @@
       'help.sub':         'Đây là những người thật, họ nghe máy. Mình không gài số điện thoại vào đường link — bạn tự bấm, khi bạn sẵn sàng. Bàn tay bạn nắm trước đã.',
       'help.vn':          'Việt Nam',
       'help.global':      'Tìm đường dây hỗ trợ, ở bất kỳ đâu',
+      'help.searchLabel': 'Tìm kiếm đường dây hỗ trợ',
       'help.searchPh':    'một nước hoặc một từ...',
       'help.searchHint':  'gõ để lọc',
       'help.globalSrc':   'Lấy từ các thư mục mở. Số để bạn tự bấm.',
@@ -1011,9 +1013,14 @@
       b.type = 'button';
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
+      b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,7 +1031,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
     if (!save) return;
+
+    note.addEventListener('input', () => {
+      count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1060,7 +1073,11 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
@@ -1068,7 +1085,11 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
@@ -1246,7 +1267,10 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const isSelected = k === State.breath.presetKey;
+        btn.classList.toggle('selected', isSelected);
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1364,7 +1388,9 @@
       els.stepButtons.forEach(b => {
         const idx = parseInt(b.getAttribute('data-step'), 10); // 5..1
         const my = parseInt(String(currentStep().key), 10);
-        b.classList.toggle('active', idx === my);
+        const isActive = idx === my;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
       const step = currentStep();
