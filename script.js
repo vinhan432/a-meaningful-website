@@ -44,7 +44,7 @@
       'mood.soft':        'soft',
       'mood.tender':      'tender',
       'mood.quiet':       'quiet',
-      'mood.noteLabel':   'A small note (optional, 140 characters)',
+      'mood.noteLabel':   'A small note (optional)',
       'mood.notePh':      'say it in a whisper...',
       'mood.save':        'save & rest',
       'mood.cancel':      'not now',
@@ -87,6 +87,7 @@
       'help.sub':         'These are real people who pick up. We do not put phone numbers into links — you dial them yourself, when you decide. That is your hand to hold first.',
       'help.vn':          'Vietnam',
       'help.global':      'Find a helpline, anywhere',
+      'help.searchLabel': 'Search helplines',
       'help.searchPh':    'a country or a word...',
       'help.searchHint':  'type to filter',
       'help.globalSrc':   'Sourced from open directories. Numbers are shown for you to dial.',
@@ -237,7 +238,7 @@
       'mood.soft':        'dịu',
       'mood.tender':      'mong manh',
       'mood.quiet':       'tĩnh lặng',
-      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc, 140 chữ)',
+      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc)',
       'mood.notePh':      'kể thì thầm đi...',
       'mood.save':        'lưu & nghỉ',
       'mood.cancel':      'để sau',
@@ -280,6 +281,7 @@
       'help.sub':         'Đây là những người thật, họ nghe máy. Mình không gài số điện thoại vào đường link — bạn tự bấm, khi bạn sẵn sàng. Bàn tay bạn nắm trước đã.',
       'help.vn':          'Việt Nam',
       'help.global':      'Tìm đường dây hỗ trợ, ở bất kỳ đâu',
+      'help.searchLabel': 'Tìm đường dây hỗ trợ',
       'help.searchPh':    'một nước hoặc một từ...',
       'help.searchHint':  'gõ để lọc',
       'help.globalSrc':   'Lấy từ các thư mục mở. Số để bạn tự bấm.',
@@ -1024,7 +1026,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const noteEl = document.getElementById('mood-note');
+    const countEl = document.getElementById('mood-count');
     if (!save) return;
+
+    noteEl.addEventListener('input', () => {
+      if (countEl) countEl.textContent = noteEl.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1060,6 +1068,7 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
+      if (countEl) countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
@@ -1068,6 +1077,7 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
+      if (countEl) countEl.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
