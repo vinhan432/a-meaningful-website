@@ -1,0 +1,3 @@
+## 2026-06-25 - Accessibility Contrast and Form Associations
+**Learning:** Minimalist designs often sacrifice accessibility by using low-contrast text (e.g., text-ink/30 or /45) for placeholders and helper text, which fails WCAG contrast requirements. Additionally, relying solely on placeholders or unassociated labels hinders screen reader users.
+**Action:** Always verify that form inputs have explicitly associated labels via 'for'/'id'. Use at least 'text-ink/70' for secondary text and 'text-ink/50' for placeholders to ensure adequate legibility while maintaining the design's visual hierarchy. Use 'sr-only' for visually hidden but accessible labels.
