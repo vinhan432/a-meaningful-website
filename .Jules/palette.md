@@ -1,0 +1,3 @@
+## 2025-05-15 - Improving Input Feedback and Association
+**Learning:** In applications designed for mental wellness, providing immediate feedback (like character counters) and clear input associations (accessible labels) reduces cognitive friction. Reusing placeholder keys for `sr-only` labels can lead to repetitive screen reader announcements; unique descriptive labels are better.
+**Action:** Always verify that every `textarea` with a length limit has a corresponding `aria-describedby` counter with `aria-live="polite"`, and ensure all icon-only or placeholder-only inputs have unique `sr-only` labels.
