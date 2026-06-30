@@ -1009,11 +1009,16 @@
       const b = document.createElement('button');
       b.className = 'mood-chip';
       b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,7 +1029,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const noteEl = document.getElementById('mood-note');
+    const countEl = document.getElementById('mood-count');
     if (!save) return;
+
+    noteEl?.addEventListener('input', () => {
+      if (countEl) countEl.textContent = noteEl.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1060,7 +1071,11 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (countEl) countEl.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
@@ -1068,7 +1083,11 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (countEl) countEl.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
