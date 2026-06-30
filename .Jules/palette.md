@@ -1,0 +1,3 @@
+## 2025-05-15 - [Accessibility & Contrast Improvements]
+**Learning:** Using low-opacity Tailwind text colors (e.g., text-ink/40) often fails WCAG contrast standards. A minimum of text-ink/70 is recommended for small helper text in this design system. Character counters and interactive chips require explicit ARIA attributes (aria-live, aria-pressed) to be accessible to screen readers.
+**Action:** Always check text-ink opacity levels and ensure they are at least /70. Synchronize aria-pressed states with .selected classes on interactive buttons. Add aria-live="polite" to all dynamic character counters.
