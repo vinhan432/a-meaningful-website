@@ -87,7 +87,7 @@
 
       <div class="col-span-12 sm:col-span-5 sm:col-start-8">
         <div class="polaroid p-6 bg-paper/90">
-          <label class="block text-sm text-ink/60 mb-2 font-serif italic" data-i18n="cover.nameLabel">What should I call you?</label>
+          <label for="name-input" class="block text-sm text-ink/60 mb-2 font-serif italic" data-i18n="cover.nameLabel">What should I call you?</label>
           <input id="name-input" type="text" maxlength="32"
                  class="w-full bg-transparent border-b border-ink/20 focus:border-gold outline-none py-2 text-lg font-serif text-ink placeholder:text-ink/30"
                  data-i18n-ph="cover.namePh" placeholder="a name, or leave blank" />
@@ -126,7 +126,7 @@
         </div>
 
         <div id="mood-note-wrap" class="hidden max-w-xl">
-          <label class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
+          <label for="mood-note" class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
           <textarea id="mood-note" maxlength="140" rows="2"
                     class="w-full bg-paper/80 border border-ink/10 focus:border-gold outline-none rounded-md p-3 font-serif text-ink placeholder:text-ink/30"
                     data-i18n-ph="mood.notePh" placeholder="say it in a whisper..."></textarea>
@@ -236,11 +236,11 @@
           </div>
 
           <div class="mt-4 flex flex-wrap gap-2" id="ground-step-buttons">
-            <button class="btn-ghost ground-step-btn active" data-step="5" type="button" data-i18n="ground.5">5 things</button>
-            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4">4 touch</button>
-            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3">3 hear</button>
-            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2">2 smell</button>
-            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1">1 taste</button>
+            <button class="btn-ghost ground-step-btn active" data-step="5" type="button" data-i18n="ground.5" aria-pressed="true">5 things</button>
+            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4" aria-pressed="false">4 touch</button>
+            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3" aria-pressed="false">3 hear</button>
+            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2" aria-pressed="false">2 smell</button>
+            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1" aria-pressed="false">1 taste</button>
           </div>
 
           <div class="mt-4">
@@ -368,7 +368,7 @@
       </div>
       <div class="col-span-12 sm:col-span-5 sm:col-start-8">
         <div class="polaroid p-5 bg-paper/90">
-          <label class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="garden.label">A worry (or a thought)</label>
+          <label for="garden-input" class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="garden.label">A worry (or a thought)</label>
           <textarea id="garden-input" maxlength="140" rows="2"
                     class="w-full bg-transparent border-b border-ink/15 focus:border-gold outline-none resize-none py-1 font-serif text-ink placeholder:text-ink/30"
                     data-i18n-ph="garden.ph" placeholder="what's sitting on your chest..."></textarea>
@@ -520,6 +520,7 @@
       </h3>
       <div class="polaroid p-5 sm:p-6 bg-paper/90">
         <div class="flex flex-col sm:flex-row gap-3 sm:items-center mb-5">
+          <label for="helpline-search" class="sr-only" data-i18n="help.searchLabel">Search helplines</label>
           <input id="helpline-search" type="text"
                  class="flex-1 bg-transparent border-b border-ink/15 focus:border-gold outline-none py-2 font-serif text-ink placeholder:text-ink/30"
                  data-i18n-ph="help.searchPh" placeholder="a country or a word..." />
