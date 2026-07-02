@@ -44,7 +44,7 @@
       'mood.soft':        'soft',
       'mood.tender':      'tender',
       'mood.quiet':       'quiet',
-      'mood.noteLabel':   'A small note (optional, 140 characters)',
+      'mood.noteLabel':   'A small note (optional)',
       'mood.notePh':      'say it in a whisper...',
       'mood.save':        'save & rest',
       'mood.cancel':      'not now',
@@ -87,6 +87,7 @@
       'help.sub':         'These are real people who pick up. We do not put phone numbers into links — you dial them yourself, when you decide. That is your hand to hold first.',
       'help.vn':          'Vietnam',
       'help.global':      'Find a helpline, anywhere',
+      'help.searchLabel': 'Search helplines',
       'help.searchPh':    'a country or a word...',
       'help.searchHint':  'type to filter',
       'help.globalSrc':   'Sourced from open directories. Numbers are shown for you to dial.',
@@ -237,7 +238,7 @@
       'mood.soft':        'dịu',
       'mood.tender':      'mong manh',
       'mood.quiet':       'tĩnh lặng',
-      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc, 140 chữ)',
+      'mood.noteLabel':   'Vài lời nhỏ (không bắt buộc)',
       'mood.notePh':      'kể thì thầm đi...',
       'mood.save':        'lưu & nghỉ',
       'mood.cancel':      'để sau',
@@ -280,6 +281,7 @@
       'help.sub':         'Đây là những người thật, họ nghe máy. Mình không gài số điện thoại vào đường link — bạn tự bấm, khi bạn sẵn sàng. Bàn tay bạn nắm trước đã.',
       'help.vn':          'Việt Nam',
       'help.global':      'Tìm đường dây hỗ trợ, ở bất kỳ đâu',
+      'help.searchLabel': 'Tìm kiếm đường dây hỗ trợ',
       'help.searchPh':    'một nước hoặc một từ...',
       'help.searchHint':  'gõ để lọc',
       'help.globalSrc':   'Lấy từ các thư mục mở. Số để bạn tự bấm.',
@@ -1009,11 +1011,16 @@
       const b = document.createElement('button');
       b.className = 'mood-chip';
       b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,7 +1031,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
-    if (!save) return;
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
+    if (!save || !note || !count) return;
+
+    note.addEventListener('input', () => {
+      count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1059,16 +1072,24 @@
       ack.classList.remove('hidden');
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      note.value = '';
+      count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
 
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
-      document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      note.value = '';
+      count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
@@ -1246,7 +1267,9 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const isActive = k === State.breath.presetKey;
+        btn.classList.toggle('selected', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1364,7 +1387,9 @@
       els.stepButtons.forEach(b => {
         const idx = parseInt(b.getAttribute('data-step'), 10); // 5..1
         const my = parseInt(String(currentStep().key), 10);
-        b.classList.toggle('active', idx === my);
+        const isActive = idx === my;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
       const step = currentStep();
@@ -1639,7 +1664,11 @@
       observer.observe(canvas);
 
       const moonBtn = document.getElementById('moon-btn');
-      if (moonBtn) moonBtn.classList.toggle('active', State.prefs.sound === 'soft');
+      if (moonBtn) {
+        const isActive = State.prefs.sound === 'soft';
+        moonBtn.classList.toggle('active', isActive);
+        moonBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      }
 
       const skyClear = document.getElementById('sky-clear');
       if (skyClear) {
@@ -2637,9 +2666,12 @@
     const moonBtn = document.getElementById('moon-btn');
     if (moonBtn) {
       moonBtn.addEventListener('click', () => {
-        State.prefs.sound = State.prefs.sound === 'soft' ? 'off' : 'soft';
+        const isActive = State.prefs.sound === 'soft';
+        State.prefs.sound = isActive ? 'off' : 'soft';
         persist();
-        moonBtn.classList.toggle('active', State.prefs.sound === 'soft');
+        const nextActive = !isActive;
+        moonBtn.classList.toggle('active', nextActive);
+        moonBtn.setAttribute('aria-pressed', nextActive ? 'true' : 'false');
         const label = moonBtn.querySelector('span');
         if (label) label.textContent = State.prefs.sound === 'soft' ? t('sky.silenced') : t('sky.letSing');
       });
