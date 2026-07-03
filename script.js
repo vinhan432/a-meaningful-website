@@ -207,7 +207,11 @@
 
       // Floating help
       'help.float':      'I need a real person',
-      'help.noMatch':     'no matches. try a different word.'
+      'help.noMatch':     'no matches. try a different word.',
+      'aria.switchLanguage': 'Switch language',
+      'aria.switchTheme':    'Switch theme',
+      'aria.toggleSound':    'Toggle sky sound',
+      'aria.helpSearch':     'Search helplines'
     },
 
     vi: {
@@ -400,7 +404,11 @@
 
       // Floating help
       'help.float':        'mình cần một người thật',
-      'help.noMatch':      'không tìm thấy. thử một từ khác nhé.'
+      'help.noMatch':      'không tìm thấy. thử một từ khác nhé.',
+      'aria.switchLanguage': 'Thay đổi ngôn ngữ',
+      'aria.switchTheme':    'Thay đổi giao diện',
+      'aria.toggleSound':    'Bật/tắt âm thanh bầu trời',
+      'aria.helpSearch':     'Tìm kiếm đường dây hỗ trợ'
     }
   };
 
@@ -749,6 +757,9 @@
     document.querySelectorAll('[data-i18n-ph]').forEach(el => {
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
     });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
     document.querySelectorAll('.locale-label').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-locale') === State.user.locale);
     });
@@ -1024,7 +1035,13 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
     if (!save) return;
+
+    note.addEventListener('input', () => {
+      if (count) count.textContent = note.value.length;
+    });
 
     function maybeOpenSafetyForMood(label) {
       if (!SAFETY_MOODS.has(label)) return;
@@ -1060,6 +1077,7 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
+      if (count) count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
@@ -1068,6 +1086,7 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
+      if (count) count.textContent = '0';
       document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
     });
   }
