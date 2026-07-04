@@ -750,8 +750,10 @@
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
     });
     document.querySelectorAll('.locale-label').forEach(el => {
-      el.classList.toggle('active', el.getAttribute('data-locale') === State.user.locale);
+      el.classList.toggle('selected', el.getAttribute('data-locale') === State.user.locale);
     });
+    const pill = document.getElementById('locale-toggle');
+    if (pill) pill.setAttribute('aria-pressed', State.user.locale === 'vi');
     renderGreeting();
     renderMoodChips();
     renderHelplines();
@@ -762,8 +764,11 @@
   }
 
   function applyTheme() {
-    document.body.classList.toggle('theme-night', State.prefs.theme === 'night');
+    const isNight = State.prefs.theme === 'night';
+    document.body.classList.toggle('theme-night', isNight);
     document.body.classList.toggle('theme-wheat', State.prefs.theme === 'wheat');
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-pressed', isNight);
   }
 
   function initAmbient() {
@@ -1011,9 +1016,14 @@
       b.type = 'button';
       b.textContent = t('mood.' + key);
       b.dataset.mood = key;
+      b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
-        document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.mood-chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         b.classList.add('selected');
+        b.setAttribute('aria-pressed', 'true');
         document.getElementById('mood-note-wrap').classList.remove('hidden');
         document.getElementById('mood-note').focus();
       });
@@ -1024,6 +1034,15 @@
   function bindMood() {
     const save = document.getElementById('mood-save');
     const cancel = document.getElementById('mood-cancel');
+    const note = document.getElementById('mood-note');
+    const count = document.getElementById('mood-count');
+
+    if (note && count) {
+      note.addEventListener('input', () => {
+        count.textContent = note.value.length;
+      });
+    }
+
     if (!save) return;
 
     function maybeOpenSafetyForMood(label) {
@@ -1060,7 +1079,11 @@
 
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
 
       setTimeout(() => { ack.classList.add('hidden'); }, 5000);
     });
@@ -1068,7 +1091,11 @@
     cancel.addEventListener('click', () => {
       document.getElementById('mood-note-wrap').classList.add('hidden');
       document.getElementById('mood-note').value = '';
-      document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('selected'));
+      if (count) count.textContent = '0';
+      document.querySelectorAll('.mood-chip').forEach(c => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
     });
   }
 
@@ -1246,7 +1273,9 @@
       // preset highlight
       els.presetButtons.forEach(btn => {
         const k = btn.getAttribute('data-preset');
-        btn.classList.toggle('selected', k === State.breath.presetKey);
+        const isSelected = k === State.breath.presetKey;
+        btn.classList.toggle('selected', isSelected);
+        btn.setAttribute('aria-pressed', isSelected);
       });
 
       els.toggle.textContent = State.breath.running ? t('breath.stop') : t('breath.start');
@@ -1364,7 +1393,9 @@
       els.stepButtons.forEach(b => {
         const idx = parseInt(b.getAttribute('data-step'), 10); // 5..1
         const my = parseInt(String(currentStep().key), 10);
-        b.classList.toggle('active', idx === my);
+        const isSelected = idx === my;
+        b.classList.toggle('selected', isSelected);
+        b.setAttribute('aria-pressed', isSelected);
       });
 
       const step = currentStep();
@@ -2636,12 +2667,18 @@
 
     const moonBtn = document.getElementById('moon-btn');
     if (moonBtn) {
+      const updateMoonUI = () => {
+        const isSoft = State.prefs.sound === 'soft';
+        moonBtn.classList.toggle('selected', isSoft);
+        moonBtn.setAttribute('aria-pressed', isSoft);
+        const label = moonBtn.querySelector('span');
+        if (label) label.textContent = isSoft ? t('sky.silenced') : t('sky.letSing');
+      };
+      updateMoonUI();
       moonBtn.addEventListener('click', () => {
         State.prefs.sound = State.prefs.sound === 'soft' ? 'off' : 'soft';
         persist();
-        moonBtn.classList.toggle('active', State.prefs.sound === 'soft');
-        const label = moonBtn.querySelector('span');
-        if (label) label.textContent = State.prefs.sound === 'soft' ? t('sky.silenced') : t('sky.letSing');
+        updateMoonUI();
       });
     }
   }

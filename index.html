@@ -60,12 +60,12 @@
       being&nbsp;enough<span class="text-gold">.</span>
     </a>
     <div class="flex items-center gap-2">
-      <button id="locale-toggle" class="locale-pill" aria-label="Switch language">
+      <button id="locale-toggle" class="locale-pill" aria-label="Switch language" aria-pressed="false">
         <span class="locale-label" data-locale="en">EN</span>
         <span class="locale-divider">/</span>
         <span class="locale-label" data-locale="vi">VI</span>
       </button>
-      <button id="theme-toggle" class="theme-pill" aria-label="Switch theme">
+      <button id="theme-toggle" class="theme-pill" aria-label="Switch theme" aria-pressed="false">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
       </button>
     </div>
@@ -126,10 +126,14 @@
         </div>
 
         <div id="mood-note-wrap" class="hidden max-w-xl">
-          <label class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
+          <label for="mood-note" class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
           <textarea id="mood-note" maxlength="140" rows="2"
                     class="w-full bg-paper/80 border border-ink/10 focus:border-gold outline-none rounded-md p-3 font-serif text-ink placeholder:text-ink/30"
-                    data-i18n-ph="mood.notePh" placeholder="say it in a whisper..."></textarea>
+                    data-i18n-ph="mood.notePh" placeholder="say it in a whisper..."
+                    aria-describedby="mood-count-wrap"></textarea>
+          <div id="mood-count-wrap" class="text-right text-[10px] text-ink/70 mt-1 uppercase tracking-wider" aria-live="polite">
+            <span id="mood-count">0</span>/140
+          </div>
           <div class="flex items-center gap-3 mt-3">
             <button id="mood-save" class="btn-primary" data-i18n="mood.save">save & rest</button>
             <button id="mood-cancel" class="btn-ghost" data-i18n="mood.cancel">not now</button>
@@ -163,10 +167,10 @@
               <span id="breath-preset-label" class="font-serif italic text-ink/80 text-sm">4–4–6</span>
             </div>
 
-            <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn-ghost breath-preset active" data-preset="4-4-6" data-label="4–4–6">4–4–6</button>
-              <button type="button" class="btn-ghost breath-preset" data-preset="4-4-8" data-label="4–4–8">4–4–8</button>
-              <button type="button" class="btn-ghost breath-preset" data-preset="3-3-5" data-label="3–3–5">3–3–5</button>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Breathing presets">
+              <button type="button" class="btn-ghost breath-preset selected" data-preset="446" data-label="4–4–6" aria-pressed="true">4–4–6</button>
+              <button type="button" class="btn-ghost breath-preset" data-preset="448" data-label="4–4–8" aria-pressed="false">4–4–8</button>
+              <button type="button" class="btn-ghost breath-preset" data-preset="335" data-label="3–3–5" aria-pressed="false">3–3–5</button>
             </div>
 
             <div class="flex items-center gap-3 mt-2">
@@ -235,12 +239,12 @@
             <span id="ground-step-label" class="font-serif italic text-ink/80">1 / 5</span>
           </div>
 
-          <div class="mt-4 flex flex-wrap gap-2" id="ground-step-buttons">
-            <button class="btn-ghost ground-step-btn active" data-step="5" type="button" data-i18n="ground.5">5 things</button>
-            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4">4 touch</button>
-            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3">3 hear</button>
-            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2">2 smell</button>
-            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1">1 taste</button>
+          <div class="mt-4 flex flex-wrap gap-2" id="ground-step-buttons" role="group" aria-label="Grounding steps">
+            <button class="btn-ghost ground-step-btn selected" data-step="5" type="button" data-i18n="ground.5" aria-pressed="true">5 things</button>
+            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4" aria-pressed="false">4 touch</button>
+            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3" aria-pressed="false">3 hear</button>
+            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2" aria-pressed="false">2 smell</button>
+            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1" aria-pressed="false">1 taste</button>
           </div>
 
           <div class="mt-4">
@@ -368,12 +372,13 @@
       </div>
       <div class="col-span-12 sm:col-span-5 sm:col-start-8">
         <div class="polaroid p-5 bg-paper/90">
-          <label class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="garden.label">A worry (or a thought)</label>
+          <label for="garden-input" class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="garden.label">A worry (or a thought)</label>
           <textarea id="garden-input" maxlength="140" rows="2"
                     class="w-full bg-transparent border-b border-ink/15 focus:border-gold outline-none resize-none py-1 font-serif text-ink placeholder:text-ink/30"
-                    data-i18n-ph="garden.ph" placeholder="what's sitting on your chest..."></textarea>
+                    data-i18n-ph="garden.ph" placeholder="what's sitting on your chest..."
+                    aria-describedby="garden-count-wrap"></textarea>
           <div class="flex items-center justify-between mt-3">
-            <span class="text-xs text-ink/40"><span id="garden-count">0</span>/140</span>
+            <span id="garden-count-wrap" class="text-xs text-ink/40" aria-live="polite"><span id="garden-count">0</span>/140</span>
             <button id="garden-submit" class="btn-primary" data-i18n="garden.plant">plant it</button>
           </div>
         </div>
@@ -399,7 +404,7 @@
           Tap the dark. Place a star. They will reach toward each other. The sky is allowed to sing — only when you ask it to.
         </p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
-          <button id="moon-btn" class="moon-btn" aria-label="toggle sky sound">
+          <button id="moon-btn" class="moon-btn" aria-label="toggle sky sound" aria-pressed="false">
             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
             <span data-i18n="sky.letSing">let the sky sing</span>
           </button>
