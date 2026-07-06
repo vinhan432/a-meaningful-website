@@ -126,8 +126,13 @@
         </div>
 
         <div id="mood-note-wrap" class="hidden max-w-xl">
-          <label class="block text-sm text-ink/55 mb-2 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
-          <textarea id="mood-note" maxlength="140" rows="2"
+          <div class="flex items-center justify-between mb-2">
+            <label for="mood-note" class="block text-sm text-ink/55 font-serif italic" data-i18n="mood.noteLabel">A small note (optional, 140 characters)</label>
+            <span id="mood-count-wrap" class="text-xs text-ink/70 font-serif italic" aria-live="polite">
+              <span id="mood-count">0</span>/140
+            </span>
+          </div>
+          <textarea id="mood-note" maxlength="140" rows="2" aria-describedby="mood-count-wrap"
                     class="w-full bg-paper/80 border border-ink/10 focus:border-gold outline-none rounded-md p-3 font-serif text-ink placeholder:text-ink/30"
                     data-i18n-ph="mood.notePh" placeholder="say it in a whisper..."></textarea>
           <div class="flex items-center gap-3 mt-3">
@@ -164,9 +169,9 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn-ghost breath-preset active" data-preset="4-4-6" data-label="4–4–6">4–4–6</button>
-              <button type="button" class="btn-ghost breath-preset" data-preset="4-4-8" data-label="4–4–8">4–4–8</button>
-              <button type="button" class="btn-ghost breath-preset" data-preset="3-3-5" data-label="3–3–5">3–3–5</button>
+              <button type="button" class="btn-ghost breath-preset selected" data-preset="4-4-6" data-label="4–4–6" aria-pressed="true">4–4–6</button>
+              <button type="button" class="btn-ghost breath-preset" data-preset="4-4-8" data-label="4–4–8" aria-pressed="false">4–4–8</button>
+              <button type="button" class="btn-ghost breath-preset" data-preset="3-3-5" data-label="3–3–5" aria-pressed="false">3–3–5</button>
             </div>
 
             <div class="flex items-center gap-3 mt-2">
@@ -236,11 +241,11 @@
           </div>
 
           <div class="mt-4 flex flex-wrap gap-2" id="ground-step-buttons">
-            <button class="btn-ghost ground-step-btn active" data-step="5" type="button" data-i18n="ground.5">5 things</button>
-            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4">4 touch</button>
-            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3">3 hear</button>
-            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2">2 smell</button>
-            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1">1 taste</button>
+            <button class="btn-ghost ground-step-btn selected" data-step="5" type="button" data-i18n="ground.5" aria-pressed="true">5 things</button>
+            <button class="btn-ghost ground-step-btn" data-step="4" type="button" data-i18n="ground.4" aria-pressed="false">4 touch</button>
+            <button class="btn-ghost ground-step-btn" data-step="3" type="button" data-i18n="ground.3" aria-pressed="false">3 hear</button>
+            <button class="btn-ghost ground-step-btn" data-step="2" type="button" data-i18n="ground.2" aria-pressed="false">2 smell</button>
+            <button class="btn-ghost ground-step-btn" data-step="1" type="button" data-i18n="ground.1" aria-pressed="false">1 taste</button>
           </div>
 
           <div class="mt-4">

@@ -56,8 +56,8 @@ body.theme-night .breath-ring-inner { background: rgba(37,35,64,0.65); }
 body.theme-night .breath-ring { border-color: rgba(232,231,210,0.10); }
 body.theme-night .breath-ring-progress { background: conic-gradient(from 90deg, rgba(232,184,109,0.95) var(--p, 0%), rgba(232,231,210,0.10) 0); }
 
-.ground-step-btn.active { background: var(--teal); color: var(--paper); border-color: var(--teal); }
-body.theme-night .ground-step-btn.active { background: var(--teal); color: var(--night); border-color: var(--teal); }
+.ground-step-btn.selected { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+body.theme-night .ground-step-btn.selected { background: var(--teal); color: var(--night); border-color: var(--teal); }
 
 /* Reduced motion: turn off any pulsing implied by breathing ring */
 @media (prefers-reduced-motion: reduce) {
@@ -158,7 +158,7 @@ body.theme-night .wavy-divider { color: rgba(232,231,210,0.25); }
 .locale-pill:hover, .theme-pill:hover { background: rgba(251,246,233,1); }
 .locale-pill:active, .theme-pill:active { transform: scale(0.97); }
 .locale-label { opacity: 0.45; transition: opacity 200ms ease, color 200ms ease; }
-.locale-label.active { opacity: 1; color: var(--gold); font-weight: 600; }
+.locale-label.selected { opacity: 1; color: var(--gold); font-weight: 600; }
 .locale-divider { opacity: 0.3; }
 body.theme-night .locale-pill, body.theme-night .theme-pill { background: rgba(37,35,64,0.6); color: #E8E3D2; border-color: rgba(232,231,210,0.1); }
 
@@ -343,9 +343,9 @@ body.theme-night .fireflies { opacity: 1; }
   transition: all 220ms ease;
 }
 .moon-btn:hover { background: rgba(27,26,46,0.1); }
-.moon-btn.active { background: var(--night); color: #F4ECD8; border-color: var(--night); }
+.moon-btn.selected { background: var(--night); color: #F4ECD8; border-color: var(--night); }
 body.theme-night .moon-btn { background: rgba(244,236,216,0.1); color: #E8E3D2; border-color: rgba(244,236,216,0.2); }
-body.theme-night .moon-btn.active { background: var(--gold); color: var(--night); border-color: var(--gold); }
+body.theme-night .moon-btn.selected { background: var(--gold); color: var(--night); border-color: var(--gold); }
 
 /* ============== HELPLINE CARD ============== */
 .help-card {
@@ -400,6 +400,8 @@ body.theme-night .help-card .help-num { color: #F4ECD8; }
 }
 .mood-chip:hover { background: var(--gold); color: var(--paper); border-color: var(--gold); transform: translateY(-1px); }
 .mood-chip.selected { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+.breath-preset.selected { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+body.theme-night .breath-preset.selected { background: var(--teal); color: var(--night); border-color: var(--teal); }
 body.theme-night .mood-chip { background: rgba(37,35,64,0.5); color: #E8E3D2; border-color: rgba(232,231,210,0.1); }
 body.theme-night .mood-chip:hover, body.theme-night .mood-chip.selected { background: var(--teal); color: var(--night); border-color: var(--teal); }
 

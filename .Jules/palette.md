@@ -1,0 +1,3 @@
+## 2026-07-06 - [Standardized State Management and Accessibility Synchronization]
+**Learning:** Standardizing on a single state class (e.g., `.selected`) across various interactive modules simplifies CSS maintenance and ensures that JavaScript-driven state changes can be reliably synchronized with ARIA attributes like `aria-pressed`. Mixing classes like `.active` and `.selected` often leads to inconsistent UI feedback and accessibility gaps.
+**Action:** Always verify that interactive element states are represented by both a consistent CSS class and the appropriate ARIA attribute (e.g., `aria-pressed`, `aria-selected`, or `aria-expanded`) in both the initial HTML and the update logic in JavaScript.
